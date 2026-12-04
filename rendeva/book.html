@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rendeva - Lock Your Time</title>
+  <style>
+    :root {
+      --bg: #FAF6F4;
+      --surface: #FFFFFF;
+      --mist: #F3E8EC;
+      --ink: #24131B;
+      --muted: #6F5A64;
+      --rose: #D64B7A;
+      --rose-soft: #FBE9F0;
+      --green: #2E7D5B;
+      --green-soft: #E9F5EF;
+      --border: #EADDE2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      margin: 0;
+      padding: 24px 16px 48px;
+    }
+    .wrap { max-width: 440px; margin: 0 auto; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(36, 19, 27, 0.06);
+    }
+    .pill {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--rose-soft);
+      color: var(--rose);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    h1 {
+      font-family: Georgia, serif;
+      font-size: 28px;
+      margin: 12px 0 6px;
+      line-height: 1.15;
+    }
+    .sub { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+    .scarcity {
+      background: var(--mist);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .section-label { font-size: 13px; font-weight: 700; color: var(--muted); margin: 16px 0 8px; }
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .day-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .day-btn.full {
+      background: #F6F1F3;
+      color: #A4949C;
+      cursor: not-allowed;
+    }
+    .day-btn.selected {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #FFFFFF;
+    }
+    .day-sub { display: block; font-size: 10px; font-weight: 500; margin-top: 2px; opacity: 0.85; }
+    .slots-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .slot-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .slot-btn.crossed {
+      text-decoration: line-through;
+      color: #A4949C;
+      background: #F6F1F3;
+      cursor: not-allowed;
+    }
+    .slot-btn.selected {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #FFFFFF;
+    }
+    .rules { margin: 12px 0; padding: 12px 14px; background: var(--bg); border-radius: 14px; font-size: 13px; color: var(--muted); }
+    .rules li { margin-bottom: 4px; }
+    .hold-box {
+      background: var(--rose-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+    label { display: block; font-size: 13px; font-weight: 600; margin-top: 12px; margin-bottom: 4px; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 15px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .cta {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 16px;
+      background: var(--rose);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cta.secondary { background: var(--ink); margin-top: 10px; }
+    .confirmed {
+      margin-top: 16px;
+      background: var(--green-soft);
+      border-radius: 16px;
+      padding: 16px;
+      display: none;
+    }
+    .code-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid #CFE3D9;
+      font-family: monospace;
+      font-size: 11px;
+      word-break: break-all;
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 14px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <span class="pill" id="hostPill">Rendeva Booking Link</span>
+      <h1 id="cardTitle">Date with Brooke</h1>
+      <p class="sub" id="cardSubtitle">Pick an open slot to lock in exact timing.</p>
+      <div class="scarcity" id="scarcityBanner">Hurry - only 4 spots open this week</div>
+
+      <div class="section-label">1. Select an open day</div>
+      <div class="days-grid" id="daysGrid"></div>
+
+      <div class="section-label" id="slotsLabel">2. Available times</div>
+      <div class="slots-wrap" id="slotsWrap"></div>
+
+      <div class="rules" id="rulesBox"></div>
+      <div class="hold-box" id="holdBox"></div>
+
+      <label for="guestName">Your first name</label>
+      <input id="guestName" type="text" placeholder="Alex" maxlength="40" />
+
+      <label for="venueIdea">Suggested venue or plan</label>
+      <input id="venueIdea" type="text" placeholder="Coffee at Blue Bottle or dinner downtown" maxlength="90" />
+
+      <button class="cta" id="confirmBtn" type="button">Lock My Time Slot</button>
+
+      <div class="confirmed" id="confirmedBox">
+        <strong style="color: var(--green); font-size: 16px;">Time Slot Locked</strong>
+        <p id="confirmedSummary" style="margin: 6px 0 8px; font-size: 14px;"></p>
+        <button class="cta secondary" id="copyCodeBtn" type="button">Copy Confirmation Code for Host</button>
+        <button class="cta secondary" id="downloadIcsBtn" type="button">Download Calendar Invite (.ics)</button>
+        <div class="code-box" id="codeOut"></div>
+      </div>
+
+      <p class="footer-note">
+        Stateless Rendeva scheduling page. No card numbers or payments are collected on this page.
+        <br /><a href="./privacy.html">Privacy</a> | <a href="./terms.html">Terms</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_CARD = {
+      hostName: "Brooke",
+      title: "Date with Brooke",
+      subtitle: "Coffee, drinks, or dinner - lock an exact time below.",
+      spotsRemaining: 4,
+      days: [
+        { date: "2026-12-05", label: "Fri 5", full: false },
+        { date: "2026-12-06", label: "Sat 6", full: true },
+        { date: "2026-12-07", label: "Sun 7", full: false },
+        { date: "2026-12-09", label: "Tue 9", full: true },
+        { date: "2026-12-10", label: "Wed 10", full: false },
+        { date: "2026-12-11", label: "Thu 11", full: true },
+        { date: "2026-12-12", label: "Fri 12", full: false },
+        { date: "2026-12-14", label: "Sun 14", full: false }
+      ],
+      slots: [
+        { time: "9:00 AM", crossed: false },
+        { time: "10:30 AM", crossed: true },
+        { time: "12:00 PM", crossed: false },
+        { time: "2:00 PM", crossed: false },
+        { time: "3:30 PM", crossed: true },
+        { time: "7:00 PM", crossed: false }
+      ],
+      rules: [
+        "Confirm exact venue at least 4 hours ahead",
+        "24-hour notice if rescheduling",
+        "Public venues only for first meetups"
+      ],
+      flakeGuardNote: "Calendar Lock mode: confirm your exact spot and calendar invite. Zero deposit payment collected here."
+    };
+
+    function decodeHash() {
+      try {
+        const raw = window.location.hash.replace(/^#/, "").trim();
+        if (!raw) return DEFAULT_CARD;
+        const b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
+        const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+        const bytes = Uint8Array.from(atob(padded), (ch) => ch.charCodeAt(0));
+        const parsed = JSON.parse(new TextDecoder().decode(bytes));
+        if (!parsed || !Array.isArray(parsed.days) || !Array.isArray(parsed.slots)) return DEFAULT_CARD;
+        return parsed;
+      } catch {
+        return DEFAULT_CARD;
+      }
+    }
+
+    const card = decodeHash();
+    let selectedDay = (card.days.find((d) => !d.full) || card.days[0]).date;
+    let selectedSlot = (card.slots.find((s) => !s.crossed) || card.slots[0]).time;
+    let locked = false;
+
+    function render() {
+      document.getElementById("hostPill").textContent = "Rendeva - " + (card.hostName || "Host");
+      document.getElementById("cardTitle").textContent = card.title || ("Date with " + (card.hostName || "Host"));
+      document.getElementById("cardSubtitle").textContent = card.subtitle || "Select an open date and time below.";
+      const spotsLeft = Math.max(1, (Number(card.spotsRemaining) || 4) - (locked ? 1 : 0));
+      document.getElementById("scarcityBanner").textContent =
+        "Only " + spotsLeft + (spotsLeft === 1 ? " spot left this week" : " spots left this week");
+
+      const daysGrid = document.getElementById("daysGrid");
+      daysGrid.innerHTML = "";
+      card.days.forEach((d) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-btn" + (d.full ? " full" : "") + (d.date === selectedDay && !d.full ? " selected" : "");
+        btn.disabled = Boolean(d.full);
+        btn.innerHTML = d.label + '<span class="day-sub">' + (d.full ? "full" : "open") + "</span>";
+        btn.onclick = () => { selectedDay = d.date; render(); };
+        daysGrid.appendChild(btn);
+      });
+
+      const slotsWrap = document.getElementById("slotsWrap");
+      slotsWrap.innerHTML = "";
+      card.slots.forEach((s) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "slot-btn" + (s.crossed ? " crossed" : "") + (s.time === selectedSlot && !s.crossed ? " selected" : "");
+        btn.disabled = Boolean(s.crossed);
+        btn.textContent = s.time;
+        btn.onclick = () => { selectedSlot = s.time; render(); };
+        slotsWrap.appendChild(btn);
+      });
+
+      const rulesBox = document.getElementById("rulesBox");
+      rulesBox.innerHTML = "<strong>Boundary etiquette</strong><ul style='margin:6px 0 0;padding-left:18px;'>" +
+        (card.rules || []).map((r) => "<li>" + r.replace(/</g, "&lt;") + "</li>").join("") +
+        "</ul>";
+      document.getElementById("holdBox").textContent = card.flakeGuardNote || DEFAULT_CARD.flakeGuardNote;
+    }
+
+    function encodeConfirm(payload) {
+      const json = JSON.stringify(payload);
+      const bytes = new TextEncoder().encode(json);
+      let bin = "";
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return "RNV1:" + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function downloadIcs(summary, dateStr, timeStr, venue) {
+      const cleanDate = dateStr.replace(/-/g, "");
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Rendeva//Booking Link//EN",
+        "BEGIN:VEVENT",
+        "DTSTART:" + cleanDate + "T140000",
+        "DTEND:" + cleanDate + "T160000",
+        "SUMMARY:" + summary,
+        "LOCATION:" + (venue || "Public venue TBC"),
+        "DESCRIPTION:Locked via Rendeva scheduling card (" + timeStr + ")",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "rendeva-date.ics";
+      a.click();
+    }
+
+    document.getElementById("confirmBtn").onclick = () => {
+      const guest = (document.getElementById("guestName").value || "Guest").trim();
+      const venue = (document.getElementById("venueIdea").value || "Coffee spot TBC").trim();
+      locked = true;
+      render();
+      const payload = {
+        v: 1,
+        hostName: card.hostName || "Brooke",
+        guestName: guest,
+        date: selectedDay,
+        time: selectedSlot,
+        venue,
+        createdAt: new Date().toISOString()
+      };
+      const code = encodeConfirm(payload);
+      document.getElementById("confirmedBox").style.display = "block";
+      document.getElementById("confirmedSummary").textContent =
+        guest + " locked " + selectedDay + " at " + selectedSlot + " (" + venue + ").";
+      document.getElementById("codeOut").textContent = code;
+      document.getElementById("copyCodeBtn").onclick = () => {
+        navigator.clipboard?.writeText(code);
+        document.getElementById("copyCodeBtn").textContent = "Copied Confirmation Code";
+      };
+      document.getElementById("downloadIcsBtn").onclick = () => {
+        downloadIcs(card.title || "Rendeva Date", selectedDay, selectedSlot, venue);
+      };
+    };
+
+    render();
+  </script>
+</body>
+</html>
