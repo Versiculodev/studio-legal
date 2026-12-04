@@ -117,6 +117,36 @@
       font-size: 13px;
       margin-top: 12px;
     }
+    .hold-badge {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .hold-link-btn {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+    }
+    .hold-disclaimer {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
     label { display: block; font-size: 13px; font-weight: 600; margin-top: 12px; margin-bottom: 4px; }
     input {
       width: 100%;
@@ -196,6 +226,7 @@
         <p id="confirmedSummary" style="margin: 6px 0 8px; font-size: 14px;"></p>
         <button class="cta secondary" id="copyCodeBtn" type="button">Copy Confirmation Code for Host</button>
         <button class="cta secondary" id="downloadIcsBtn" type="button">Download Calendar Invite (.ics)</button>
+        <a class="cta secondary" id="confirmedHoldLink" target="_blank" rel="noopener noreferrer" style="display:none;text-align:center;text-decoration:none;"></a>
         <div class="code-box" id="codeOut"></div>
       </div>
 
@@ -253,6 +284,31 @@
       }
     }
 
+    function sanitizeExternalUrl(raw) {
+      var trimmed = String(raw || "").trim();
+      if (!trimmed) return "";
+      var hasScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed);
+      var candidate = !hasScheme && trimmed.indexOf(".") >= 0 ? "https://" + trimmed : trimmed;
+      try {
+        var parsed = new URL(candidate);
+        if ((parsed.protocol === "https:" || parsed.protocol === "http:") && parsed.hostname.indexOf(".") >= 0) {
+          return parsed.toString();
+        }
+        return "";
+      } catch {
+        return "";
+      }
+    }
+
+    function getExternalHost(safeUrl) {
+      if (!safeUrl) return "";
+      try {
+        return new URL(safeUrl).hostname.replace(/^www\./, "");
+      } catch {
+        return "";
+      }
+    }
+
     const card = decodeHash();
     let selectedDay = (card.days.find((d) => !d.full) || card.days[0]).date;
     let selectedSlot = (card.slots.find((s) => !s.crossed) || card.slots[0]).time;
@@ -273,7 +329,12 @@
         btn.type = "button";
         btn.className = "day-btn" + (d.full ? " full" : "") + (d.date === selectedDay && !d.full ? " selected" : "");
         btn.disabled = Boolean(d.full);
-        btn.innerHTML = d.label + '<span class="day-sub">' + (d.full ? "full" : "open") + "</span>";
+        const dayText = document.createTextNode(String(d.label || ""));
+        const subSpan = document.createElement("span");
+        subSpan.className = "day-sub";
+        subSpan.textContent = d.full ? "full" : "open";
+        btn.appendChild(dayText);
+        btn.appendChild(subSpan);
         btn.onclick = () => { selectedDay = d.date; render(); };
         daysGrid.appendChild(btn);
       });
@@ -291,10 +352,50 @@
       });
 
       const rulesBox = document.getElementById("rulesBox");
-      rulesBox.innerHTML = "<strong>Boundary etiquette</strong><ul style='margin:6px 0 0;padding-left:18px;'>" +
-        (card.rules || []).map((r) => "<li>" + r.replace(/</g, "&lt;") + "</li>").join("") +
-        "</ul>";
-      document.getElementById("holdBox").textContent = card.flakeGuardNote || DEFAULT_CARD.flakeGuardNote;
+      rulesBox.innerHTML = "";
+      const rulesStrong = document.createElement("strong");
+      rulesStrong.textContent = "Boundary etiquette";
+      const rulesUl = document.createElement("ul");
+      rulesUl.style.margin = "6px 0 0";
+      rulesUl.style.paddingLeft = "18px";
+      (card.rules || []).forEach((r) => {
+        const li = document.createElement("li");
+        li.textContent = String(r);
+        rulesUl.appendChild(li);
+      });
+      rulesBox.appendChild(rulesStrong);
+      rulesBox.appendChild(rulesUl);
+
+      const holdBox = document.getElementById("holdBox");
+      holdBox.innerHTML = "";
+      const isExternalHold = !card.flakeGuardMode || card.flakeGuardMode === "external_hold_note";
+      const badgeText = isExternalHold && card.holdBadge ? String(card.holdBadge).trim().slice(0, 60) : "";
+      if (badgeText) {
+        const badgeEl = document.createElement("div");
+        badgeEl.className = "hold-badge";
+        badgeEl.textContent = badgeText;
+        holdBox.appendChild(badgeEl);
+      }
+      const noteEl = document.createElement("div");
+      noteEl.textContent = card.flakeGuardNote || DEFAULT_CARD.flakeGuardNote;
+      holdBox.appendChild(noteEl);
+
+      const safeHoldUrl = isExternalHold ? sanitizeExternalUrl(card.externalHoldUrl) : "";
+      const holdHost = safeHoldUrl ? getExternalHost(safeHoldUrl) : "";
+      if (safeHoldUrl) {
+        const linkEl = document.createElement("a");
+        linkEl.className = "hold-link-btn";
+        linkEl.target = "_blank";
+        linkEl.rel = "noopener noreferrer";
+        linkEl.href = safeHoldUrl;
+        linkEl.textContent = "Open Host Hold Link (" + holdHost + ")";
+        holdBox.appendChild(linkEl);
+
+        const discEl = document.createElement("div");
+        discEl.className = "hold-disclaimer";
+        discEl.textContent = "Opens host's external link. Rendeva is purely a scheduler and never touches funds or card numbers.";
+        holdBox.appendChild(discEl);
+      }
     }
 
     function encodeConfirm(payload) {
@@ -345,6 +446,16 @@
       document.getElementById("confirmedBox").style.display = "block";
       document.getElementById("confirmedSummary").textContent =
         guest + " locked " + selectedDay + " at " + selectedSlot + " (" + venue + ").";
+      const isExternalHoldConfirm = !card.flakeGuardMode || card.flakeGuardMode === "external_hold_note";
+      const safeConfirmUrl = isExternalHoldConfirm ? sanitizeExternalUrl(card.externalHoldUrl) : "";
+      const confirmHoldLink = document.getElementById("confirmedHoldLink");
+      if (safeConfirmUrl) {
+        confirmHoldLink.style.display = "block";
+        confirmHoldLink.href = safeConfirmUrl;
+        confirmHoldLink.textContent = "Open Host Hold Link (" + getExternalHost(safeConfirmUrl) + ")";
+      } else {
+        confirmHoldLink.style.display = "none";
+      }
       document.getElementById("codeOut").textContent = code;
       document.getElementById("copyCodeBtn").onclick = () => {
         navigator.clipboard?.writeText(code);
