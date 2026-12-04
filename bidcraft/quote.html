@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BidCraft - Project Estimate &amp; Proposal</title>
+  <style>
+    :root {
+      --bg: #F7F5F0;
+      --surface: #FFFFFF;
+      --mist: #EDE8E0;
+      --soft: #F2EEE7;
+      --ink: #182026;
+      --muted: #5A656E;
+      --copper: #C86428;
+      --copper-soft: #FBEDE4;
+      --green: #1F7A5A;
+      --green-soft: #E8F5EF;
+      --border: #E5DFD5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      margin: 0;
+      padding: 24px 16px 48px;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(24, 32, 38, 0.06);
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--copper-soft);
+      color: var(--copper);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .trade-pill {
+      display: inline-block;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    h1 {
+      font-family: Georgia, serif;
+      font-size: 27px;
+      margin: 14px 0 4px;
+      line-height: 1.18;
+    }
+    .sub { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+    .price-banner {
+      background: var(--mist);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .price-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .price-total { font-size: 28px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+    .tier-badge {
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .section-label { font-size: 13px; font-weight: 700; color: var(--muted); margin: 18px 0 8px; }
+    .tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .tier-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .tier-btn.selected {
+      background: var(--copper);
+      border-color: var(--copper);
+      color: #FFFFFF;
+    }
+    .tier-name { display: block; font-size: 13px; font-weight: 700; }
+    .tier-sub { display: block; font-size: 11px; opacity: 0.85; margin-top: 2px; }
+    .tier-amt { display: block; font-size: 14px; font-weight: 800; margin-top: 6px; }
+    .items-box, .schedule-box, .notes-box {
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 13.5px;
+    }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-cat {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--copper);
+      margin-right: 6px;
+    }
+    .milestone-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      font-size: 13.5px;
+    }
+    .cta-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .cta {
+      flex: 1;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 14px;
+      background: var(--copper);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .cta.dark { background: var(--ink); }
+    .hold-disclaimer {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 18px;
+      line-height: 1.5;
+    }
+    @media print {
+      body { background: #FFFFFF; padding: 0; }
+      .card { box-shadow: none; border: none; }
+      .cta-row { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="top-row">
+        <span class="pill" id="companyPill">Apex Remodeling</span>
+        <span class="trade-pill" id="tradePill">Remodeling</span>
+      </div>
+      <h1 id="jobTitle">Primary Bathroom Remodel</h1>
+      <p class="sub" id="clientLine">Prepared for Morgan Ellis</p>
+
+      <div class="price-banner">
+        <div>
+          <div class="price-label" id="priceLabel">Recommended Option</div>
+          <div class="price-total" id="priceTotal">$11,722.67</div>
+        </div>
+        <span class="tier-badge" id="depositHeadline">30 / 40 / 30 Schedule</span>
+      </div>
+
+      <div id="tiersSection">
+        <div class="section-label">Choose Proposal Option</div>
+        <div class="tiers-grid" id="tiersGrid"></div>
+      </div>
+
+      <div class="section-label">Scope &amp; Included Cost Breakdown</div>
+      <div class="items-box" id="itemsBox"></div>
+
+      <div class="section-label">Milestone Schedule</div>
+      <div class="schedule-box" id="scheduleBox"></div>
+
+      <div class="section-label">Proposal Notes</div>
+      <div class="notes-box" id="notesBox"></div>
+
+      <div class="cta-row">
+        <button class="cta dark" id="printBtn" type="button">Print / Save PDF</button>
+        <a class="cta" id="payLinkBtn" target="_blank" rel="noopener noreferrer" style="display:none;"></a>
+      </div>
+      <div class="hold-disclaimer" id="payDisclaimer" style="display:none;"></div>
+
+      <p class="footer-note">
+        Stateless BidCraft client proposal. BidCraft never collects payment card numbers or holds funds on this page.
+        <br /><a href="./privacy.html">Privacy</a> | <a href="./terms.html">Terms</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_BID = {
+      companyName: "Apex Remodeling",
+      trade: "Remodeling",
+      clientName: "Morgan Ellis",
+      jobTitle: "Primary Bathroom Remodel",
+      overheadPct: 15,
+      targetMarginPct: 25,
+      taxPct: 0,
+      tierMode: true,
+      selectedTier: "better",
+      scheduleId: "30_40_30",
+      externalPayUrl: "",
+      holdBadge: "",
+      notes: "Includes floor protection, daily site cleanup, and 2-year workmanship warranty.",
+      items: [
+        { id: "1", category: "materials", name: "Porcelain Tile & Thinset", cost: 1850 },
+        { id: "2", category: "materials", name: "Vanity, Mixer & Trim Kit", cost: 1420 },
+        { id: "3", category: "labor", name: "Lead Tile & Carpentry (32h)", cost: 2720 },
+        { id: "4", category: "subcontractor", name: "Licensed Plumber Rough-In", cost: 1650 }
+      ]
+    };
+
+    function sanitizeExternalUrl(raw) {
+      var trimmed = String(raw || "").trim();
+      if (!trimmed) return "";
+      var hasScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed);
+      var candidate = !hasScheme && trimmed.indexOf(".") >= 0 ? "https://" + trimmed : trimmed;
+      try {
+        var parsed = new URL(candidate);
+        if ((parsed.protocol === "https:" || parsed.protocol === "http:") && parsed.hostname.indexOf(".") >= 0) {
+          return parsed.toString();
+        }
+        return "";
+      } catch {
+        return "";
+      }
+    }
+
+    function getExternalHost(safeUrl) {
+      if (!safeUrl) return "";
+      try {
+        return new URL(safeUrl).hostname.replace(/^www\./, "");
+      } catch {
+        return "";
+      }
+    }
+
+    function fmtMoney(n) {
+      return "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function decodeHash() {
+      try {
+        const raw = window.location.hash.replace(/^#/, "").trim();
+        if (!raw) return DEFAULT_BID;
+        const b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
+        const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+        const bytes = Uint8Array.from(atob(padded), (ch) => ch.charCodeAt(0));
+        const parsed = JSON.parse(new TextDecoder().decode(bytes));
+        if (!parsed || !Array.isArray(parsed.items)) return DEFAULT_BID;
+        return parsed;
+      } catch {
+        return DEFAULT_BID;
+      }
+    }
+
+    const bid = decodeHash();
+    let activeTier = bid.selectedTier === "good" || bid.selectedTier === "best" ? bid.selectedTier : "better";
+
+    function computeBaseSell() {
+      const directCost = (bid.items || []).reduce((acc, it) => acc + Math.max(0, Number(it.cost) || 0), 0);
+      const overheadPct = Math.max(0, Number(bid.overheadPct) || 0);
+      const totalCost = directCost * (1 + overheadPct / 100);
+      const marginFrac = Math.min(0.85, Math.max(0, (Number(bid.targetMarginPct) || 0) / 100));
+      const subtotal = totalCost / (1 - marginFrac);
+      const taxPct = Math.max(0, Number(bid.taxPct) || 0);
+      return subtotal * (1 + taxPct / 100);
+    }
+
+    function getMilestones(total, scheduleId) {
+      const cents = Math.round(total * 100);
+      if (scheduleId === "50_50") {
+        const first = Math.round(cents * 0.5);
+        return [
+          { label: "50% Booking Deposit", amount: first / 100 },
+          { label: "50% Upon Completion", amount: (cents - first) / 100 }
+        ];
+      }
+      if (scheduleId === "net_15") {
+        return [{ label: "100% Due Net 15", amount: cents / 100 }];
+      }
+      const p1 = Math.round(cents * 0.3);
+      const p2 = Math.round(cents * 0.4);
+      return [
+        { label: "30% Start Deposit", amount: p1 / 100 },
+        { label: "40% Midpoint Rough-In", amount: p2 / 100 },
+        { label: "30% Final Walkthrough", amount: (cents - p1 - p2) / 100 }
+      ];
+    }
+
+    function render() {
+      const baseSell = computeBaseSell();
+      const tiers = [
+        { id: "good", label: "Good", sub: "Essential Scope", mult: 0.85 },
+        { id: "better", label: "Better", sub: "Recommended", mult: 1.0 },
+        { id: "best", label: "Best", sub: "Priority + Warranty", mult: 1.22 }
+      ];
+      const tierMode = bid.tierMode !== false;
+      const chosen = tierMode ? (tiers.find((t) => t.id === activeTier) || tiers[1]) : tiers[1];
+      const finalPrice = Math.round(baseSell * chosen.mult * 100) / 100;
+
+      document.getElementById("companyPill").textContent = String(bid.companyName || "Apex Remodeling");
+      document.getElementById("tradePill").textContent = String(bid.trade || "Contractor");
+      document.getElementById("jobTitle").textContent = String(bid.jobTitle || "Project Estimate");
+      document.getElementById("clientLine").textContent = "Prepared for " + String(bid.clientName || "Client");
+      document.getElementById("priceLabel").textContent = tierMode ? chosen.label + " (" + chosen.sub + ")" : "Quoted Project Total";
+      document.getElementById("priceTotal").textContent = fmtMoney(finalPrice);
+
+      const schedTitle = bid.scheduleId === "50_50" ? "50 / 50 Schedule" : bid.scheduleId === "net_15" ? "Net 15 Terms" : "30 / 40 / 30 Schedule";
+      document.getElementById("depositHeadline").textContent = schedTitle;
+
+      const tiersSection = document.getElementById("tiersSection");
+      const tiersGrid = document.getElementById("tiersGrid");
+      tiersSection.style.display = tierMode ? "block" : "none";
+      tiersGrid.innerHTML = "";
+      tiers.forEach((t) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tier-btn" + (t.id === activeTier ? " selected" : "");
+        const nSpan = document.createElement("span");
+        nSpan.className = "tier-name";
+        nSpan.textContent = t.label;
+        const sSpan = document.createElement("span");
+        sSpan.className = "tier-sub";
+        sSpan.textContent = t.sub;
+        const aSpan = document.createElement("span");
+        aSpan.className = "tier-amt";
+        aSpan.textContent = fmtMoney(baseSell * t.mult);
+        btn.appendChild(nSpan);
+        btn.appendChild(sSpan);
+        btn.appendChild(aSpan);
+        btn.onclick = () => { activeTier = t.id; render(); };
+        tiersGrid.appendChild(btn);
+      });
+
+      const itemsBox = document.getElementById("itemsBox");
+      itemsBox.innerHTML = "";
+      (bid.items || []).forEach((it) => {
+        const row = document.createElement("div");
+        row.className = "item-row";
+        const left = document.createElement("div");
+        const cat = document.createElement("span");
+        cat.className = "item-cat";
+        cat.textContent = String(it.category || "item").toUpperCase();
+        const nm = document.createElement("span");
+        nm.textContent = String(it.name || "Scope item");
+        left.appendChild(cat);
+        left.appendChild(nm);
+        const right = document.createElement("strong");
+        right.textContent = "Included";
+        row.appendChild(left);
+        row.appendChild(right);
+        itemsBox.appendChild(row);
+      });
+
+      const scheduleBox = document.getElementById("scheduleBox");
+      scheduleBox.innerHTML = "";
+      getMilestones(finalPrice, bid.scheduleId).forEach((m) => {
+        const row = document.createElement("div");
+        row.className = "milestone-row";
+        const l = document.createElement("span");
+        l.textContent = m.label;
+        const r = document.createElement("strong");
+        r.textContent = fmtMoney(m.amount);
+        row.appendChild(l);
+        row.appendChild(r);
+        scheduleBox.appendChild(row);
+      });
+
+      document.getElementById("notesBox").textContent = String(bid.notes || DEFAULT_BID.notes);
+
+      const safeUrl = sanitizeExternalUrl(bid.externalPayUrl);
+      const payBtn = document.getElementById("payLinkBtn");
+      const payDisc = document.getElementById("payDisclaimer");
+      if (safeUrl) {
+        const host = getExternalHost(safeUrl);
+        payBtn.style.display = "inline-block";
+        payBtn.href = safeUrl;
+        payBtn.textContent = bid.holdBadge ? String(bid.holdBadge).slice(0, 48) : "Open Invoice Link (" + host + ")";
+        payDisc.style.display = "block";
+        payDisc.textContent = "Opens contractor's external link (" + host + "). BidCraft never handles funds or card numbers.";
+      } else {
+        payBtn.style.display = "none";
+        payDisc.style.display = "none";
+      }
+    }
+
+    document.getElementById("printBtn").onclick = () => window.print();
+    render();
+  </script>
+</body>
+</html>
