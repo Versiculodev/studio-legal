@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Permit Status - PermitPulse</title>
+  <style>
+    :root {
+      --canvas: #F2F5F9;
+      --surface: #FFFFFF;
+      --navy: #0F2942;
+      --slate: #52657A;
+      --divider: #D6E0EB;
+      --cobalt: #1D4ED8;
+      --emerald: #059669;
+      --amber: #D97706;
+      --red: #DC2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--canvas);
+      color: var(--navy);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    .banner {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      color: #93C5FD;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 6px 0 4px;
+      font-size: 22px;
+      letter-spacing: -0.3px;
+    }
+    .sub {
+      color: #CBD5E1;
+      font-size: 13px;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .tile {
+      background: var(--surface);
+      border: 1px solid var(--divider);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .tile-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--slate);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .tile-val {
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .tile-foot {
+      font-size: 11px;
+      color: var(--slate);
+      font-variant-numeric: tabular-nums;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--divider);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+    }
+    .gate-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--canvas);
+    }
+    .gate-row:last-child { border-bottom: none; }
+    .gate-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .gate-date {
+      font-size: 12px;
+      color: var(--slate);
+      font-variant-numeric: tabular-nums;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .pill-passed { background: #D1FAE5; color: var(--emerald); }
+    .pill-hold { background: #FEF3C7; color: var(--amber); }
+    .pill-active { background: #DBEAFE; color: var(--cobalt); }
+    .pill-pending { background: #E8EEF5; color: var(--slate); }
+    .empty-box {
+      background: var(--surface);
+      border: 1px solid var(--divider);
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 12px;
+      background: var(--cobalt);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--slate);
+      margin-top: 16px;
+    }
+    .footer a { color: var(--cobalt); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="viewer-root"></div>
+    <div class="footer">
+      Offline client-side PermitPulse Status Viewer | <a href="index.html">PermitPulse</a> | <a href="mailto:support@oliveandspindle.com">support@oliveandspindle.com</a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+      function decodeUtf8Base64(encoded) {
+        var normalized = encoded.trim().replace(/-/g, '+').replace(/_/g, '/');
+        var padLen = (4 - (normalized.length % 4)) % 4;
+        var padded = normalized + '='.repeat(padLen);
+        var bytes = [];
+        for (var i = 0; i < padded.length; i += 4) {
+          var i0 = BASE64_CHARS.indexOf(padded[i]);
+          var i1 = BASE64_CHARS.indexOf(padded[i + 1]);
+          var c2 = padded[i + 2];
+          var c3 = padded[i + 3];
+          var i2 = c2 === '=' ? 0 : BASE64_CHARS.indexOf(c2);
+          var i3 = c3 === '=' ? 0 : BASE64_CHARS.indexOf(c3);
+          if (i0 < 0 || i1 < 0 || (c2 !== '=' && i2 < 0) || (c3 !== '=' && i3 < 0)) {
+            throw new Error('Invalid status token');
+          }
+          bytes.push((i0 << 2) | (i1 >> 4));
+          if (c2 !== '=') bytes.push(((i1 & 15) << 4) | (i2 >> 2));
+          if (c3 !== '=') bytes.push(((i2 & 3) << 6) | i3);
+        }
+        return new TextDecoder().decode(new Uint8Array(bytes));
+      }
+
+      function el(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function renderPayload(data) {
+        var root = document.getElementById('viewer-root');
+        root.innerHTML = '';
+
+        var banner = el('div', 'banner');
+        banner.appendChild(el('div', 'eyebrow', 'READ-ONLY MUNICIPAL PERMIT SNAPSHOT'));
+        banner.appendChild(el('h1', '', data.projectName));
+        banner.appendChild(
+          el('div', 'sub', data.jurisdiction + ' | #' + data.permitNumber + ' | ' + data.tradeScope)
+        );
+        root.appendChild(banner);
+
+        var metrics = el('div', 'metrics');
+
+        var slaTile = el('div', 'tile');
+        slaTile.appendChild(el('div', 'tile-label', 'Plan-Check SLA'));
+        var slaVal = el(
+          'div',
+          'tile-val',
+          data.overdueBusinessDays > 0
+            ? '+' + data.overdueBusinessDays + 'd overdue'
+            : data.remainingBusinessDays + 'd left'
+        );
+        if (data.overdueBusinessDays > 0) slaVal.style.color = '#DC2626';
+        slaTile.appendChild(slaVal);
+        slaTile.appendChild(el('div', 'tile-foot', 'Due ' + data.slaDueDateIso));
+        metrics.appendChild(slaTile);
+
+        var clockTile = el('div', 'tile');
+        clockTile.appendChild(el('div', 'tile-label', '180-Day Expiration'));
+        var clockVal = el(
+          'div',
+          'tile-val',
+          data.inactivityDaysRemaining <= 0
+            ? 'EXPIRED'
+            : data.inactivityDaysRemaining + 'd left'
+        );
+        if (data.inactivityDaysRemaining <= 30) clockVal.style.color = '#D97706';
+        clockTile.appendChild(clockVal);
+        clockTile.appendChild(el('div', 'tile-foot', 'Expires ' + data.expirationDateIso));
+        metrics.appendChild(clockTile);
+
+        var redTile = el('div', 'tile');
+        redTile.appendChild(el('div', 'tile-label', 'Redlines Cleared'));
+        redTile.appendChild(el('div', 'tile-val', data.redlineResolutionPercent + '%'));
+        redTile.appendChild(el('div', 'tile-foot', data.openRedlines + ' open items'));
+        metrics.appendChild(redTile);
+
+        var costTile = el('div', 'tile');
+        costTile.appendChild(el('div', 'tile-label', 'Delay Cost Impact'));
+        var costVal = el('div', 'tile-val', '$' + Number(data.totalDelayBurn || 0).toLocaleString());
+        if (data.totalDelayBurn > 0) costVal.style.color = '#DC2626';
+        costTile.appendChild(costVal);
+        costTile.appendChild(el('div', 'tile-foot', '$' + Number(data.dailyCarryingCost || 0).toLocaleString() + '/day'));
+        metrics.appendChild(costTile);
+
+        root.appendChild(metrics);
+
+        var card = el('div', 'card');
+        card.appendChild(el('h2', '', 'Inspection & Plan-Check Spine'));
+        (data.gates || []).forEach(function (g) {
+          var row = el('div', 'gate-row');
+          var left = el('div');
+          left.appendChild(el('div', 'gate-title', g.order + '. ' + g.title));
+          left.appendChild(el('div', 'gate-date', 'Target ' + g.targetDateIso));
+          row.appendChild(left);
+
+          var status = g.status || 'pending';
+          var pillClass =
+            status === 'passed'
+              ? 'pill pill-passed'
+              : status === 'hold'
+              ? 'pill pill-hold'
+              : status === 'active'
+              ? 'pill pill-active'
+              : 'pill pill-pending';
+          var label =
+            status === 'passed'
+              ? 'Passed'
+              : status === 'hold'
+              ? 'Hold'
+              : status === 'active'
+              ? 'In Review'
+              : 'Pending';
+          row.appendChild(el('span', pillClass, label));
+          card.appendChild(row);
+        });
+        root.appendChild(card);
+      }
+
+      function renderEmpty(errorMsg) {
+        var root = document.getElementById('viewer-root');
+        root.innerHTML = '';
+        var box = el('div', 'empty-box');
+        box.appendChild(el('h1', '', 'PermitPulse Owner Status Viewer'));
+        box.appendChild(
+          el(
+            'p',
+            '',
+            errorMsg ||
+              'Open an Owner Status Link shared from PermitPulse on iOS to inspect your permit timeline offline.'
+          )
+        );
+        var btn = el('button', 'btn', 'Load Sample Remodel Snapshot');
+        btn.onclick = function () {
+          renderPayload({
+            projectName: '742 Oakridge Addition (Sample)',
+            jurisdiction: 'City of Austin DSD',
+            permitNumber: 'BLD-2026-04819',
+            tradeScope: 'Residential Remodel',
+            slaDueDateIso: '2026-12-01',
+            overdueBusinessDays: 4,
+            remainingBusinessDays: 0,
+            inactivityDaysRemaining: 158,
+            expirationDateIso: '2027-05-12',
+            redlineResolutionPercent: 50,
+            openRedlines: 1,
+            dailyCarryingCost: 300,
+            totalDelayBurn: 1200,
+            gates: [
+              { order: 1, title: 'Application Submitted', status: 'passed', targetDateIso: '2026-11-08' },
+              { order: 2, title: 'Municipal Plan Check', status: 'passed', targetDateIso: '2026-11-18' },
+              { order: 3, title: 'Redline Revisions', status: 'hold', targetDateIso: '2026-11-26' },
+              { order: 4, title: 'Permit Issued', status: 'pending', targetDateIso: '2026-12-01' },
+              { order: 5, title: 'Rough-In MEP', status: 'pending', targetDateIso: '2026-12-16' },
+              { order: 6, title: 'Framing / Structural', status: 'pending', targetDateIso: '2026-12-24' },
+              { order: 7, title: 'Final CO Sign-Off', status: 'pending', targetDateIso: '2027-01-12' }
+            ]
+          });
+        };
+        box.appendChild(btn);
+        root.appendChild(box);
+      }
+
+      function init() {
+        var rawHash = window.location.hash ? window.location.hash.slice(1) : '';
+        if (!rawHash) {
+          renderEmpty();
+          return;
+        }
+        try {
+          var decoded = decodeUtf8Base64(rawHash);
+          var parsed = JSON.parse(decoded);
+          if (!parsed || !parsed.projectName) {
+            renderEmpty('The provided status link is incomplete.');
+            return;
+          }
+          renderPayload(parsed);
+        } catch (err) {
+          renderEmpty('Unable to decode permit status token.');
+        }
+      }
+
+      window.addEventListener('hashchange', init);
+      init();
+    })();
+  </script>
+</body>
+</html>

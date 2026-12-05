@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ClaimReady - Adjuster Supplement Packet</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #F7F8FA; color: #111827; line-height: 1.5; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .brand { font-weight: 800; font-size: 18px; color: #111827; }
+    .btn { background: #047857; color: #FFFFFF; border: none; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .card { background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+    .kpi { background: #F7F8FA; border: 1px solid #E5E7EB; border-radius: 10px; padding: 12px; }
+    .kpi-label { font-size: 11px; font-weight: 700; color: #4B5563; text-transform: uppercase; }
+    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .orange { color: #EA580C; }
+    .emerald { color: #047857; }
+    .cobalt { color: #2563EB; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #E5E7EB; }
+    th { font-size: 11px; text-transform: uppercase; color: #4B5563; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .notice { background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF; border-radius: 10px; padding: 12px; font-size: 13px; }
+    footer { font-size: 12px; color: #6B7280; margin-top: 20px; text-align: center; }
+    @media print { .no-print { display: none; } body { background: #FFFFFF; } .card { border-color: #D1D5DB; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar no-print">
+      <div class="brand">ClaimReady Supplement Packet Viewer</div>
+      <div>
+        <button class="btn" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+
+    <div id="content"></div>
+
+    <footer>
+      Generated offline by ClaimReady. Support: <a href="mailto:support@oliveandspindle.com">support@oliveandspindle.com</a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      function escapeHtml(val) {
+        return String(val == null ? '' : val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function usd(n) {
+        var num = Number(n) || 0;
+        return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function decodeBase64Utf8(b64) {
+        var bin = atob(b64);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        return new TextDecoder().decode(bytes);
+      }
+
+      var container = document.getElementById('content');
+      var hash = window.location.hash ? window.location.hash.slice(1) : '';
+
+      if (!hash) {
+        container.innerHTML =
+          '<div class="card">' +
+          '<h1>Adjuster Supplement Packet</h1>' +
+          '<div class="notice">No packet payload was detected in the URL hash. Export a packet link directly inside the ClaimReady iOS app to view your room-by-room RCV, Recoverable Depreciation, and 3-Trade GC O&amp;P supplement schedule offline.</div>' +
+          '</div>';
+        return;
+      }
+
+      try {
+        var payload = JSON.parse(decodeBase64Utf8(hash));
+        var s = payload.summary || {};
+        var perilMap = {
+          water: 'Water / Burst Pipe',
+          wind_hail: 'Wind & Hail',
+          fire_smoke: 'Fire / Smoke'
+        };
+
+        var html = '';
+        html += '<div class="card">';
+        html += '<h1 style="margin:0 0 4px 0;">' + escapeHtml(payload.title || 'Property Claim Supplement') + '</h1>';
+        html += '<div style="color:#4B5563;font-size:13px;">Loss Type: <strong>' + escapeHtml(perilMap[payload.peril] || payload.peril) + '</strong> | Deductible: <strong>' + usd(payload.deductible) + '</strong> | Carrier Initial Check: <strong>' + usd(payload.carrierOfferAcv) + '</strong></div>';
+        html += '<div class="grid">';
+        html += '<div class="kpi"><div class="kpi-label">Carrier Shortfall Delta</div><div class="kpi-val orange">+' + usd(s.shortfall) + '</div></div>';
+        html += '<div class="kpi"><div class="kpi-label">Scope RCV Subtotal</div><div class="kpi-val">' + usd(s.rcv) + '</div></div>';
+        html += '<div class="kpi"><div class="kpi-label">Holdback Depreciation</div><div class="kpi-val cobalt">' + usd(s.depreciation) + '</div></div>';
+        html += '<div class="kpi"><div class="kpi-label">3-Trade 10%+10% GC O&amp;P</div><div class="kpi-val emerald">' + (s.opQualified ? usd(s.totalOp) : '$0.00') + '</div></div>';
+        html += '<div class="kpi"><div class="kpi-label">Net Claim After Deductible</div><div class="kpi-val emerald">' + usd(s.netClaim) + '</div></div>';
+        html += '</div>';
+        html += '</div>';
+
+        var rooms = Array.isArray(payload.rooms) ? payload.rooms : [];
+        for (var r = 0; r < rooms.length; r++) {
+          var room = rooms[r];
+          html += '<div class="card">';
+          html += '<h2 style="margin:0 0 6px 0;font-size:16px;">' + escapeHtml(room.name) + '</h2>';
+          html += '<table><thead><tr><th>Line Item</th><th>Trade</th><th class="num">Qty</th><th class="num">RCV</th><th class="num">Depr</th><th class="num">ACV</th><th>Evidence Note</th></tr></thead><tbody>';
+          var items = Array.isArray(room.items) ? room.items : [];
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            html += '<tr>' +
+              '<td>' + escapeHtml(it.name) + '</td>' +
+              '<td>' + escapeHtml(it.trade) + '</td>' +
+              '<td class="num">' + escapeHtml(it.qty) + ' ' + escapeHtml(it.unit) + '</td>' +
+              '<td class="num">' + usd(it.rcv) + '</td>' +
+              '<td class="num">' + escapeHtml(it.depPct) + '%</td>' +
+              '<td class="num">' + usd(it.acv) + '</td>' +
+              '<td>' + escapeHtml(it.note || '') + '</td>' +
+              '</tr>';
+          }
+          html += '</tbody></table></div>';
+        }
+
+        container.innerHTML = html;
+      } catch (err) {
+        container.innerHTML =
+          '<div class="card"><h1>Invalid Packet Data</h1><p>Unable to decode the supplement payload from the URL hash.</p></div>';
+      }
+    })();
+  </script>
+</body>
+</html>
