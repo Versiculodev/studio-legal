@@ -3,24 +3,87 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Versiculo Studio Legal</title>
+  <title>Olive & Spindle - Focused iOS Consumer & Field Software</title>
+  <link rel="canonical" href="https://oliveandspindle.com/" />
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 48px 20px; }
-    main { max-width: 720px; margin: 0 auto; background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 32px; }
-    h1 { margin-top: 0; font-size: 28px; }
-    p, li { color: #cbd5e1; line-height: 1.6; }
-    a { color: #38bdf8; }
+    :root { color-scheme: light; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #F7F4EE;
+      color: #1B231E;
+      line-height: 1.65;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 48px 20px 72px; }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #E3DDD0;
+      border-radius: 18px;
+      padding: 36px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #2D5A47;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+    h1 { margin: 0 0 12px; font-size: 32px; letter-spacing: -0.02em; }
+    h2 { margin: 28px 0 10px; font-size: 19px; color: #2D5A47; }
+    p, li { color: #3D4841; font-size: 15px; }
+    a { color: #2D5A47; font-weight: 600; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+    }
+    .tile {
+      border: 1px solid #E3DDD0;
+      border-radius: 14px;
+      padding: 18px;
+      background: #FAF8F3;
+    }
+    .tile h3 { margin: 0 0 6px; font-size: 16px; color: #1B231E; }
+    .tile p { margin: 0 0 10px; font-size: 14px; }
+    .nav { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #EAE5D9; }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Versiculo App Studio</h1>
-    <p>Privacy policies, terms of use, and support resources for Versiculo iOS utility applications.</p>
-    <ul>
-      <li><a href="./goutguard/">GoutGuard: Purine & Hydration Guard</a></li>
-      <li><a href="./saltsense/">SaltSense: Daily Sodium Budget &amp; Grocery Scanner</a></li>
-    </ul>
-    <p>Support: <a href="mailto:Versiculodev@proton.me">Versiculodev@proton.me</a></p>
-  </main>
+  <div class="wrap">
+    <main class="card">
+      <p class="eyebrow">Olive &amp; Spindle</p>
+      <h1>Focused iOS Consumer &amp; Field Software</h1>
+      <p>Olive &amp; Spindle builds fast, local-first iOS utilities designed to keep sensitive household, wellness, and jobsite data directly on your device without mandatory accounts or cloud tracking.</p>
+
+      <h2>Local-First Privacy Architecture</h2>
+      <ul>
+        <li>Your personal logs, profiles, and records stay stored locally on your iOS device.</li>
+        <li>Optional barcode or weather lookups transmit only non-personal query identifiers (such as a UPC code or coordinates).</li>
+        <li>Subscriptions and billing are processed securely through Apple App Store and RevenueCat using anonymous app user IDs.</li>
+      </ul>
+
+      <h2>Live Featured App</h2>
+      <div class="grid">
+        <div class="tile">
+          <h3>PawCheck</h3>
+          <p>Instant pet food ingredient and household toxin barcode scanner with vet symptom logs for dogs and cats.</p>
+          <a href="/pawcheck/">Support &amp; Legal Info</a>
+        </div>
+      </div>
+
+      <h2>Contact</h2>
+      <p>App support and privacy requests: <a href="mailto:support@oliveandspindle.com">support@oliveandspindle.com</a></p>
+      <p>General studio inquiries: <a href="mailto:hello@oliveandspindle.com">hello@oliveandspindle.com</a></p>
+
+      <div class="nav">
+        <a href="/privacy">Studio Privacy Policy</a>
+        <a href="/terms">Terms of Use</a>
+        <a href="/support">Support Center</a>
+      </div>
+    </main>
+  </div>
 </body>
 </html>
