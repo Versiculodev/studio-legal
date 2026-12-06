@@ -15,6 +15,7 @@
       --sub: #5B4C52;
       --accent: #853545;
       --accent-soft: #F4E5E8;
+      --nominal: #3D6B4F;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -26,6 +27,7 @@
         --sub: #CBBEC3;
         --accent: #E08D9D;
         --accent-soft: #3D272D;
+        --nominal: #86C79F;
       }
     }
     * { box-sizing: border-box; }
@@ -42,6 +44,7 @@
     .wrap { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 18px; }
     .top { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .imprint { font-family: Georgia, serif; font-style: italic; font-size: 24px; color: var(--ink); }
+    .pill-row { display: flex; align-items: center; gap: 8px; }
     .pill {
       display: inline-block;
       background: var(--accent-soft);
@@ -49,6 +52,15 @@
       font-size: 12px;
       font-weight: 700;
       padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .live-pill {
+      display: inline-block;
+      background: var(--well);
+      color: var(--nominal);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
       border-radius: 999px;
     }
     .card {
@@ -59,8 +71,20 @@
       flex-direction: column;
       gap: 14px;
     }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     h1 { font-family: Georgia, serif; font-size: 26px; line-height: 1.25; margin: 0; font-weight: 500; }
-    .date { font-size: 13px; color: var(--sub); }
+    .date { font-size: 13px; color: var(--sub); margin-top: 3px; }
+    .refresh-btn {
+      border: 1px solid var(--hairline);
+      background: var(--well);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
     .row {
       background: var(--well);
       border-radius: 16px;
@@ -102,19 +126,24 @@
         <path d="M60 12 Q61 20 69 21 Q61 22 60 30 Q59 22 51 21 Q59 20 60 12 Z" fill="var(--accent)" />
       </svg>
       <div class="imprint">Herld</div>
-      <span class="pill">Partner Window</span>
+      <div class="pill-row">
+        <span class="pill">Partner Window</span>
+        <span class="live-pill" id="liveBadge" style="display:none;">Live synced</span>
+      </div>
     </header>
 
     <section class="card" id="card"></section>
 
     <p class="foot">
-      Shared privately via Herld. Nothing is stored on a server, and private journal notes are never shared.
+      Shared privately via Herld. Only the cues she toggles on are ever visible, and private journal notes are never shared.
     </p>
   </main>
 
   <script>
     (function () {
       var el = document.getElementById('card');
+      var liveBadge = document.getElementById('liveBadge');
+
       function esc(s) {
         return String(s || '')
           .replace(/&/g, '&amp;')
@@ -122,6 +151,7 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
       }
+
       function decodeHash(raw) {
         if (!raw) return null;
         try {
@@ -137,43 +167,91 @@
           return null;
         }
       }
-      var data = decodeHash(window.location.hash.replace(/^#/, ''));
-      if (!data) {
+
+      function renderData(data, isLive, onRefresh) {
+        var title = data.ownerName
+          ? 'From ' + esc(data.ownerName) + (data.partnerName ? ' for ' + esc(data.partnerName) : '')
+          : 'Shared for today';
+        var html =
+          '<div class="card-head"><div><h1>' +
+          title +
+          '</h1><div class="date">Updated ' +
+          esc(data.updatedDate) +
+          '</div></div>' +
+          (isLive ? '<button class="refresh-btn" id="refreshBtn" type="button">Refresh</button>' : '') +
+          '</div>';
+
+        if (data.energy || data.supportCue) {
+          html += '<div class="tags">';
+          if (data.energy) html += '<span class="tag">' + esc(data.energy) + '</span>';
+          if (data.supportCue) html += '<span class="tag">' + esc(data.supportCue) + '</span>';
+          html += '</div>';
+        }
+        if (data.cycleComfortCue) {
+          html += '<div class="row"><span class="label">How to love me today</span><span class="val">' + esc(data.cycleComfortCue) + '</span></div>';
+        }
+        if (data.todayDinner) {
+          html += '<div class="row"><span class="label">Tonight\'s dinner pick</span><span class="val">' + esc(data.todayDinner) + '</span></div>';
+        }
+        if (data.dailyManifest) {
+          html += '<div class="row"><span class="label">Holding in heart today</span><span class="serif">"' + esc(data.dailyManifest) + '"</span></div>';
+        }
+        if (data.practicalAsk) {
+          html += '<div class="row"><span class="label">Helpful this week</span><span class="val">' + esc(data.practicalAsk) + '</span></div>';
+        }
+        if (data.pinnedWish) {
+          html += '<div class="row"><span class="label">Current wish</span><span class="serif">"' + esc(data.pinnedWish) + '"</span></div>';
+        }
+        if (data.partnerNote) {
+          html += '<div class="row"><span class="label">A note for you</span><span class="serif">"' + esc(data.partnerNote) + '"</span></div>';
+        }
+        el.innerHTML = html;
+        if (isLive && onRefresh) {
+          var btn = document.getElementById('refreshBtn');
+          if (btn) btn.addEventListener('click', onRefresh);
+        }
+      }
+
+      var params = new URLSearchParams(window.location.search);
+      var liveId = (params.get('live') || '').trim();
+
+      if (liveId) {
+        liveBadge.style.display = 'inline-block';
+        function loadLive() {
+          fetch('/api/inherwords/partner/' + encodeURIComponent(liveId), { cache: 'no-store' })
+            .then(function (res) {
+              if (res.status === 404) {
+                el.innerHTML =
+                  '<h1>Paused for now</h1>' +
+                  '<p class="val">She has paused her Partner Window. Check back whenever she chooses to share again.</p>';
+                return null;
+              }
+              if (!res.ok) throw new Error('status_' + res.status);
+              return res.json();
+            })
+            .then(function (data) {
+              if (data) renderData(data, true, loadLive);
+            })
+            .catch(function () {
+              el.innerHTML =
+                '<h1>Unable to refresh right now</h1>' +
+                '<p class="val">Please check your connection and try again in a moment.</p>';
+            });
+        }
+        el.innerHTML = '<h1>Loading shared cues...</h1>';
+        loadLive();
+        setInterval(loadLive, 30000);
+        return;
+      }
+
+      var hashData = decodeHash(window.location.hash.replace(/^#/, ''));
+      if (!hashData) {
         el.innerHTML =
           '<h1>How to love her well today</h1>' +
           '<p class="val">Open a Partner Window link shared from Herld to view the cues she chose to share for today.</p>';
         return;
       }
-      var title = data.ownerName
-        ? 'From ' + esc(data.ownerName) + (data.partnerName ? ' for ' + esc(data.partnerName) : '')
-        : 'Shared for today';
-      var html = '<div><h1>' + title + '</h1><div class="date">Updated ' + esc(data.updatedDate) + '</div></div>';
-
-      if (data.energy || data.supportCue) {
-        html += '<div class="tags">';
-        if (data.energy) html += '<span class="tag">' + esc(data.energy) + '</span>';
-        if (data.supportCue) html += '<span class="tag">' + esc(data.supportCue) + '</span>';
-        html += '</div>';
-      }
-      if (data.cycleComfortCue) {
-        html += '<div class="row"><span class="label">How to love me today</span><span class="val">' + esc(data.cycleComfortCue) + '</span></div>';
-      }
-      if (data.todayDinner) {
-        html += '<div class="row"><span class="label">Tonight\'s dinner pick</span><span class="val">' + esc(data.todayDinner) + '</span></div>';
-      }
-      if (data.dailyManifest) {
-        html += '<div class="row"><span class="label">Holding in heart today</span><span class="serif">"' + esc(data.dailyManifest) + '"</span></div>';
-      }
-      if (data.practicalAsk) {
-        html += '<div class="row"><span class="label">Helpful this week</span><span class="val">' + esc(data.practicalAsk) + '</span></div>';
-      }
-      if (data.pinnedWish) {
-        html += '<div class="row"><span class="label">Current wish</span><span class="serif">"' + esc(data.pinnedWish) + '"</span></div>';
-      }
-      if (data.partnerNote) {
-        html += '<div class="row"><span class="label">A note for you</span><span class="serif">"' + esc(data.partnerNote) + '"</span></div>';
-      }
-      el.innerHTML = html;
+      renderData(hashData, false, null);
     })();
   </script>
 </body>

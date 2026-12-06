@@ -1,13 +1,19 @@
 {
   "name": "oliveandspindle-site",
   "main": "worker.mjs",
-  "compatibility_date": "2026-12-05",
+  "compatibility_date": "2026-12-06",
   "assets": {
     "directory": "./",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },
+  "kv_namespaces": [
+    {
+      "binding": "HERLD_PARTNER_KV",
+      "id": "d2a9142b33e74f458b1ffc95dc73e1c3"
+    }
+  ],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,
