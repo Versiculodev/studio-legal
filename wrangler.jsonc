@@ -14,6 +14,9 @@
       "id": "d2a9142b33e74f458b1ffc95dc73e1c3"
     }
   ],
+  "ai": {
+    "binding": "AI"
+  },
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,
